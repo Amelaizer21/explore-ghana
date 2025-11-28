@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Explore Ghana - Tourism Website</title>
+    <title>Explore Ghana - Official Tourism Website</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -14,6 +15,7 @@
             --dark: #333;
             --light: #f8f9fa;
             --gray: #6c757d;
+            --transition: all 0.3s ease;
         }
         
         * {
@@ -23,10 +25,15 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
         
+        html {
+            scroll-behavior: smooth;
+        }
+        
         body {
             background-color: #f5f5f5;
             color: var(--dark);
             line-height: 1.6;
+            overflow-x: hidden;
         }
         
         /* Header & Navigation */
@@ -59,6 +66,7 @@
             font-weight: bold;
             font-size: 1.5rem;
             color: var(--primary);
+            text-decoration: none;
         }
         
         .logo i {
@@ -75,11 +83,27 @@
             text-decoration: none;
             color: var(--dark);
             font-weight: 500;
-            transition: color 0.3s;
+            transition: var(--transition);
+            position: relative;
         }
         
         .nav-links a:hover, .nav-links a.active {
             color: var(--primary);
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary);
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover::after, .nav-links a.active::after {
+            width: 100%;
         }
         
         .nav-actions {
@@ -92,8 +116,12 @@
             border-radius: 4px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: var(--transition);
             border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
         }
         
         .btn-primary {
@@ -103,6 +131,8 @@
         
         .btn-primary:hover {
             background-color: #005a34;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
         
         .btn-secondary {
@@ -112,6 +142,19 @@
         
         .btn-secondary:hover {
             background-color: #e6b800;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
         }
         
         .mobile-menu-btn {
@@ -120,6 +163,7 @@
             border: none;
             font-size: 1.5rem;
             cursor: pointer;
+            color: var(--primary);
         }
         
         /* Hero Section */
@@ -130,15 +174,24 @@
             color: white;
             padding: 5rem 0;
             text-align: center;
+            position: relative;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
         
         .hero h1 {
-            font-size: 3rem;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
             margin-bottom: 1rem;
+            line-height: 1.2;
         }
         
         .hero p {
-            font-size: 1.2rem;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
             max-width: 700px;
             margin: 0 auto 2rem;
         }
@@ -150,6 +203,7 @@
             background: white;
             border-radius: 50px;
             overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
         }
         
         .search-box input {
@@ -166,6 +220,11 @@
             border: none;
             padding: 0 1.5rem;
             cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .search-box button:hover {
+            background: #005a34;
         }
         
         /* Sections */
@@ -179,7 +238,7 @@
         }
         
         .section-title h2 {
-            font-size: 2.2rem;
+            font-size: clamp(1.8rem, 4vw, 2.2rem);
             color: var(--primary);
             margin-bottom: 0.5rem;
         }
@@ -215,11 +274,15 @@
             border-radius: 8px;
             overflow: hidden;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
         }
         
         .attraction-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
         }
         
         .attraction-img {
@@ -230,6 +293,9 @@
         
         .attraction-content {
             padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
         }
         
         .attraction-content h3 {
@@ -241,6 +307,7 @@
             color: var(--gray);
             margin-bottom: 1rem;
             font-size: 0.9rem;
+            flex-grow: 1;
         }
         
         .attraction-meta {
@@ -286,6 +353,7 @@
             display: flex;
             gap: 0.5rem;
             margin-top: 1rem;
+            flex-wrap: wrap;
         }
         
         /* Events Calendar */
@@ -314,6 +382,7 @@
             text-align: center;
             background: var(--light);
             border-radius: 4px;
+            transition: var(--transition);
         }
         
         .calendar-day.header {
@@ -325,6 +394,23 @@
         .calendar-day.event {
             background: var(--secondary);
             cursor: pointer;
+            position: relative;
+        }
+        
+        .calendar-day.event:hover {
+            background: #e6b800;
+        }
+        
+        .calendar-day.event::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
         }
         
         /* Operators Directory */
@@ -340,6 +426,12 @@
             padding: 1.5rem;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             text-align: center;
+            transition: var(--transition);
+        }
+        
+        .operator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
         }
         
         .operator-img {
@@ -348,6 +440,7 @@
             border-radius: 50%;
             object-fit: cover;
             margin: 0 auto 1rem;
+            border: 3px solid var(--secondary);
         }
         
         .operator-rating {
@@ -391,12 +484,60 @@
             border: 1px solid #ddd;
             border-radius: 4px;
             font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0,107,63,0.2);
+            outline: none;
         }
         
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 1rem;
+        }
+        
+        /* Weather Widget */
+        .weather-widget {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .weather-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+        
+        .weather-info {
+            flex-grow: 1;
+        }
+        
+        .weather-location {
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .weather-temp {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .weather-forecast {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .forecast-item {
+            text-align: center;
         }
         
         /* Footer */
@@ -429,11 +570,12 @@
         .footer-links a {
             color: #ccc;
             text-decoration: none;
-            transition: color 0.3s;
+            transition: var(--transition);
         }
         
         .footer-links a:hover {
             color: white;
+            padding-left: 5px;
         }
         
         .social-links {
@@ -445,6 +587,12 @@
         .social-links a {
             color: white;
             font-size: 1.2rem;
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            color: var(--secondary);
+            transform: translateY(-3px);
         }
         
         .copyright {
@@ -455,7 +603,89 @@
             font-size: 0.9rem;
         }
         
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            color: var(--primary);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        /* Payment Options */
+        .payment-options {
+            display: flex;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .payment-option {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .payment-option.selected {
+            border-color: var(--primary);
+            background: rgba(0,107,63,0.05);
+        }
+        
+        .payment-option i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
         /* Responsive Design */
+        @media (max-width: 1200px) {
+            .container {
+                width: 95%;
+            }
+        }
+        
         @media (max-width: 992px) {
             .itinerary-container {
                 grid-template-columns: 1fr;
@@ -463,6 +693,10 @@
             
             .form-row {
                 grid-template-columns: 1fr;
+            }
+            
+            .hero {
+                padding: 4rem 0;
             }
         }
         
@@ -482,6 +716,64 @@
             .attractions-grid {
                 grid-template-columns: 1fr;
             }
+            
+            .operators-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-grid .calendar-day {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .booking-form {
+                padding: 1.5rem;
+            }
+            
+            .weather-widget {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .payment-options {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero {
+                padding: 3rem 0;
+            }
+            
+            .section-title h2 {
+                font-size: 1.8rem;
+            }
+            
+            .search-box {
+                flex-direction: column;
+                border-radius: 8px;
+            }
+            
+            .search-box input {
+                border-radius: 8px 8px 0 0;
+            }
+            
+            .search-box button {
+                border-radius: 0 0 8px 8px;
+                padding: 0.8rem;
+            }
+            
+            .map-container {
+                height: 400px;
+            }
+            
+            .itinerary-actions {
+                flex-direction: column;
+            }
+            
+            .itinerary-actions .btn {
+                width: 100%;
+            }
         }
         
         /* Accessibility */
@@ -497,7 +789,7 @@
             border: 0;
         }
         
-        a:focus, button:focus {
+        a:focus, button:focus, input:focus, select:focus, textarea:focus {
             outline: 2px solid var(--secondary);
             outline-offset: 2px;
         }
@@ -521,6 +813,95 @@
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
+        
+        /* Mobile Menu */
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 80%;
+            max-width: 300px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            z-index: 1100;
+            transition: var(--transition);
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .mobile-menu.active {
+            right: 0;
+        }
+        
+        .mobile-menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .close-menu {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        .mobile-nav-links {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        
+        .mobile-nav-links li {
+            margin-bottom: 1rem;
+        }
+        
+        .mobile-nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            font-size: 1.1rem;
+            display: block;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .mobile-nav-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Success Message */
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -531,10 +912,10 @@
     <header>
         <div class="container">
             <nav class="navbar">
-                <div class="logo">
+                <a href="#" class="logo">
                     <i class="fas fa-globe-africa"></i>
                     <span>Explore Ghana</span>
-                </div>
+                </a>
                 
                 <ul class="nav-links">
                     <li><a href="#" class="active">Home</a></li>
@@ -546,32 +927,96 @@
                 </ul>
                 
                 <div class="nav-actions">
-                    <button class="btn btn-primary">Sign In</button>
-                    <button class="btn btn-secondary">Register</button>
+                    <button class="btn btn-outline" id="loginBtn">Sign In</button>
+                    <button class="btn btn-primary" id="registerBtn">Register</button>
                 </div>
                 
-                <button class="mobile-menu-btn" aria-label="Open menu">
+                <button class="mobile-menu-btn" aria-label="Open menu" id="mobileMenuBtn">
                     <i class="fas fa-bars"></i>
                 </button>
             </nav>
         </div>
     </header>
 
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <div class="mobile-menu-header">
+            <a href="#" class="logo">
+                <i class="fas fa-globe-africa"></i>
+                <span>Explore Ghana</span>
+            </a>
+            <button class="close-menu" aria-label="Close menu" id="closeMenuBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <ul class="mobile-nav-links">
+            <li><a href="#" class="active">Home</a></li>
+            <li><a href="#attractions">Attractions</a></li>
+            <li><a href="#itinerary">Itinerary Builder</a></li>
+            <li><a href="#events">Events</a></li>
+            <li><a href="#operators">Tour Operators</a></li>
+            <li><a href="#booking">Book a Tour</a></li>
+        </ul>
+        
+        <div class="mobile-nav-actions">
+            <button class="btn btn-outline" id="mobileLoginBtn">Sign In</button>
+            <button class="btn btn-primary" id="mobileRegisterBtn">Register</button>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+
     <!-- Hero Section -->
     <section class="hero">
         <div class="container">
-            <h1>Discover the Beauty of Ghana</h1>
-            <p>From historic castles to vibrant markets, breathtaking waterfalls to pristine beaches - experience the rich culture and natural wonders of Ghana.</p>
-            
-            <div class="search-box">
-                <input type="text" placeholder="Search attractions, cities, experiences...">
-                <button aria-label="Search"><i class="fas fa-search"></i></button>
+            <div class="hero-content">
+                <h1>Discover the Beauty of Ghana</h1>
+                <p>From historic castles to vibrant markets, breathtaking waterfalls to pristine beaches - experience the rich culture and natural wonders of Ghana.</p>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search attractions, cities, experiences...">
+                    <button aria-label="Search" id="searchBtn"><i class="fas fa-search"></i></button>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Main Content -->
     <main id="main-content">
+        <!-- Weather Widget -->
+        <section>
+            <div class="container">
+                <div class="weather-widget">
+                    <div class="weather-icon">
+                        <i class="fas fa-sun" id="weatherIcon"></i>
+                    </div>
+                    <div class="weather-info">
+                        <div class="weather-location" id="weatherLocation">Accra, Ghana</div>
+                        <div class="weather-temp" id="weatherTemp">28°C</div>
+                        <div class="weather-desc" id="weatherDesc">Sunny with scattered clouds</div>
+                    </div>
+                    <div class="weather-forecast" id="weatherForecast">
+                        <div class="forecast-item">
+                            <div>Mon</div>
+                            <i class="fas fa-sun"></i>
+                            <div>29°C</div>
+                        </div>
+                        <div class="forecast-item">
+                            <div>Tue</div>
+                            <i class="fas fa-cloud-sun"></i>
+                            <div>27°C</div>
+                        </div>
+                        <div class="forecast-item">
+                            <div>Wed</div>
+                            <i class="fas fa-cloud-showers-heavy"></i>
+                            <div>26°C</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Interactive Map Section -->
         <section>
             <div class="container">
@@ -594,49 +1039,12 @@
                     <p>Discover Ghana's most visited landmarks and natural wonders</p>
                 </div>
                 
-                <div class="attractions-grid">
-                    <!-- Attraction 1 -->
-                    <div class="attraction-card">
-                        <img src="https://images.unsplash.com/photo-1587332273957-0d4b33b53698?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Cape Coast Castle" class="attraction-img">
-                        <div class="attraction-content">
-                            <h3>Cape Coast Castle</h3>
-                            <p>Historic slave-trading post with museum exhibits and guided tours offering insight into Ghana's colonial past.</p>
-                            <div class="attraction-meta">
-                                <span><i class="fas fa-map-marker-alt"></i> Central Region</span>
-                                <span><i class="fas fa-clock"></i> 4-5 hours</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Attraction 2 -->
-                    <div class="attraction-card">
-                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Kakum National Park" class="attraction-img">
-                        <div class="attraction-content">
-                            <h3>Kakum National Park</h3>
-                            <p>Experience the rainforest from above on the famous canopy walkway, spotting diverse wildlife along the way.</p>
-                            <div class="attraction-meta">
-                                <span><i class="fas fa-map-marker-alt"></i> Central Region</span>
-                                <span><i class="fas fa-clock"></i> 3-4 hours</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Attraction 3 -->
-                    <div class="attraction-card">
-                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Mole National Park" class="attraction-img">
-                        <div class="attraction-content">
-                            <h3>Mole National Park</h3>
-                            <p>Ghana's largest wildlife refuge, home to elephants, antelopes, warthogs, and over 300 bird species.</p>
-                            <div class="attraction-meta">
-                                <span><i class="fas fa-map-marker-alt"></i> Northern Region</span>
-                                <span><i class="fas fa-clock"></i> Full day</span>
-                            </div>
-                        </div>
-                    </div>
+                <div class="attractions-grid" id="attractionsGrid">
+                    <!-- Attractions will be loaded dynamically -->
                 </div>
                 
                 <div style="text-align: center; margin-top: 2rem;">
-                    <button class="btn btn-primary">View All Attractions</button>
+                    <button class="btn btn-primary" id="viewAllAttractionsBtn">View All Attractions</button>
                 </div>
             </div>
         </section>
@@ -652,35 +1060,21 @@
                 <div class="itinerary-container">
                     <div class="itinerary-sidebar">
                         <h3>Available Attractions</h3>
-                        <div class="attractions-list">
-                            <div class="itinerary-item">
-                                <span>Elmina Castle</span>
-                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
-                            </div>
-                            <div class="itinerary-item">
-                                <span>Wli Waterfalls</span>
-                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
-                            </div>
-                            <div class="itinerary-item">
-                                <span>Lake Volta</span>
-                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
-                            </div>
-                            <div class="itinerary-item">
-                                <span>Kwame Nkrumah Mausoleum</span>
-                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
-                            </div>
+                        <div class="attractions-list" id="availableAttractions">
+                            <!-- Available attractions will be loaded dynamically -->
                         </div>
                     </div>
                     
                     <div class="itinerary-sidebar">
                         <h3>Your Itinerary</h3>
-                        <div class="itinerary-list" id="itinerary-list">
+                        <div class="itinerary-list" id="itineraryList">
                             <p style="text-align: center; color: var(--gray); padding: 2rem;">Add attractions to build your itinerary</p>
                         </div>
                         
                         <div class="itinerary-actions">
-                            <button class="btn btn-secondary">Save Itinerary</button>
-                            <button class="btn btn-primary">Share</button>
+                            <button class="btn btn-secondary" id="saveItineraryBtn">Save Itinerary</button>
+                            <button class="btn btn-primary" id="shareItineraryBtn">Share</button>
+                            <button class="btn btn-outline" id="clearItineraryBtn">Clear All</button>
                         </div>
                     </div>
                 </div>
@@ -697,60 +1091,13 @@
                 
                 <div class="calendar-container">
                     <div class="calendar-header">
-                        <button class="btn btn-secondary"><i class="fas fa-chevron-left"></i></button>
-                        <h3>November 2023</h3>
-                        <button class="btn btn-secondary"><i class="fas fa-chevron-right"></i></button>
+                        <button class="btn btn-secondary" id="prevMonthBtn"><i class="fas fa-chevron-left"></i></button>
+                        <h3 id="currentMonth">November 2023</h3>
+                        <button class="btn btn-secondary" id="nextMonthBtn"><i class="fas fa-chevron-right"></i></button>
                     </div>
                     
-                    <div class="calendar-grid">
-                        <div class="calendar-day header">Sun</div>
-                        <div class="calendar-day header">Mon</div>
-                        <div class="calendar-day header">Tue</div>
-                        <div class="calendar-day header">Wed</div>
-                        <div class="calendar-day header">Thu</div>
-                        <div class="calendar-day header">Fri</div>
-                        <div class="calendar-day header">Sat</div>
-                        
-                        <!-- Calendar days would be populated dynamically in a real implementation -->
-                        <div class="calendar-day">29</div>
-                        <div class="calendar-day">30</div>
-                        <div class="calendar-day">31</div>
-                        <div class="calendar-day">1</div>
-                        <div class="calendar-day">2</div>
-                        <div class="calendar-day">3</div>
-                        <div class="calendar-day">4</div>
-                        
-                        <div class="calendar-day">5</div>
-                        <div class="calendar-day">6</div>
-                        <div class="calendar-day">7</div>
-                        <div class="calendar-day">8</div>
-                        <div class="calendar-day">9</div>
-                        <div class="calendar-day">10</div>
-                        <div class="calendar-day event" title="Homowo Festival">11</div>
-                        
-                        <div class="calendar-day">12</div>
-                        <div class="calendar-day">13</div>
-                        <div class="calendar-day">14</div>
-                        <div class="calendar-day">15</div>
-                        <div class="calendar-day">16</div>
-                        <div class="calendar-day">17</div>
-                        <div class="calendar-day">18</div>
-                        
-                        <div class="calendar-day">19</div>
-                        <div class="calendar-day">20</div>
-                        <div class="calendar-day">21</div>
-                        <div class="calendar-day">22</div>
-                        <div class="calendar-day">23</div>
-                        <div class="calendar-day">24</div>
-                        <div class="calendar-day">25</div>
-                        
-                        <div class="calendar-day">26</div>
-                        <div class="calendar-day">27</div>
-                        <div class="calendar-day">28</div>
-                        <div class="calendar-day">29</div>
-                        <div class="calendar-day">30</div>
-                        <div class="calendar-day event" title="Panafest">1</div>
-                        <div class="calendar-day">2</div>
+                    <div class="calendar-grid" id="calendarGrid">
+                        <!-- Calendar will be generated dynamically -->
                     </div>
                 </div>
             </div>
@@ -764,58 +1111,12 @@
                     <p>Book with trusted local operators for an authentic Ghanaian experience</p>
                 </div>
                 
-                <div class="operators-grid">
-                    <!-- Operator 1 -->
-                    <div class="operator-card">
-                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Kofi Mensah" class="operator-img">
-                        <h3>Kofi Mensah</h3>
-                        <div class="operator-rating">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star-half-alt"></i>
-                            <span>(42 reviews)</span>
-                        </div>
-                        <p>Specializes in cultural and historical tours across Ghana with over 10 years of experience.</p>
-                        <div class="verified-badge">GTA Verified</div>
-                    </div>
-                    
-                    <!-- Operator 2 -->
-                    <div class="operator-card">
-                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Ama Serwaa" class="operator-img">
-                        <h3>Ama Serwaa</h3>
-                        <div class="operator-rating">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <span>(67 reviews)</span>
-                        </div>
-                        <p>Expert in eco-tourism and wildlife experiences, with focus on sustainable travel.</p>
-                        <div class="verified-badge">GTA Verified</div>
-                    </div>
-                    
-                    <!-- Operator 3 -->
-                    <div class="operator-card">
-                        <img src="https://randomuser.me/api/portraits/men/76.jpg" alt="Kwame Asante" class="operator-img">
-                        <h3>Kwame Asante</h3>
-                        <div class="operator-rating">
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <i class="fas fa-star"></i>
-                            <span>(89 reviews)</span>
-                        </div>
-                        <p>Adventure tour specialist offering hiking, waterfalls, and outdoor experiences.</p>
-                        <div class="verified-badge">GTA Verified</div>
-                    </div>
+                <div class="operators-grid" id="operatorsGrid">
+                    <!-- Operators will be loaded dynamically -->
                 </div>
                 
                 <div style="text-align: center; margin-top: 2rem;">
-                    <button class="btn btn-primary">Browse All Operators</button>
+                    <button class="btn btn-primary" id="viewAllOperatorsBtn">Browse All Operators</button>
                 </div>
             </div>
         </section>
@@ -829,7 +1130,11 @@
                 </div>
                 
                 <div class="booking-form">
-                    <form id="booking-form">
+                    <form id="bookingForm">
+                        <div class="success-message" id="successMessage">
+                            <i class="fas fa-check-circle"></i> Thank you for your enquiry! We will contact you within 24 hours.
+                        </div>
+                        
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="full-name">Full Name *</label>
@@ -984,9 +1289,271 @@
         </div>
     </footer>
 
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Sign In</h3>
+                <button class="close-modal" id="closeLoginModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" class="form-control" required>
+                    </div>
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">Sign In</button>
+                    </div>
+                    <p style="text-align: center; margin-top: 1rem;">
+                        Don't have an account? <a href="#" id="showRegisterModalLink">Register here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Account</h3>
+                <button class="close-modal" id="closeRegisterModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email Address</label>
+                        <input type="email" id="registerEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" class="form-control" required>
+                    </div>
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                    </div>
+                    <p style="text-align: center; margin-top: 1rem;">
+                        Already have an account? <a href="#" id="showLoginModalLink">Sign in here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Complete Your Booking</h3>
+                <button class="close-modal" id="closePaymentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-options">
+                    <div class="payment-option selected" data-type="card">
+                        <i class="fas fa-credit-card"></i>
+                        <div>Credit/Debit Card</div>
+                    </div>
+                    <div class="payment-option" data-type="mobile">
+                        <i class="fas fa-mobile-alt"></i>
+                        <div>Mobile Money</div>
+                    </div>
+                </div>
+                
+                <form id="paymentForm">
+                    <div id="cardPayment">
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" id="cardNumber" class="form-control" placeholder="1234 5678 9012 3456">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiryDate">Expiry Date</label>
+                                <input type="text" id="expiryDate" class="form-control" placeholder="MM/YY">
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" class="form-control" placeholder="123">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardName">Name on Card</label>
+                            <input type="text" id="cardName" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div id="mobilePayment" style="display: none;">
+                        <div class="form-group">
+                            <label for="mobileProvider">Mobile Money Provider</label>
+                            <select id="mobileProvider" class="form-control">
+                                <option value="">Select provider</option>
+                                <option value="mtn">MTN Mobile Money</option>
+                                <option value="vodafone">Vodafone Cash</option>
+                                <option value="airteltigo">AirtelTigo Money</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="mobileNumber">Mobile Number</label>
+                            <input type="tel" id="mobileNumber" class="form-control" placeholder="+233 XX XXX XXXX">
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <button type="submit" class="btn btn-primary">Complete Payment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
     <script>
-        // Initialize the map
+        // Data for the website
+        const attractionsData = [
+            {
+                id: 1,
+                name: "Cape Coast Castle",
+                image: "https://images.unsplash.com/photo-1587332273957-0d4b33b53698?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Historic slave-trading post with museum exhibits and guided tours offering insight into Ghana's colonial past.",
+                region: "Central Region",
+                duration: "4-5 hours",
+                coordinates: [5.1036, -1.2416],
+                category: "history"
+            },
+            {
+                id: 2,
+                name: "Kakum National Park",
+                image: "https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Experience the rainforest from above on the famous canopy walkway, spotting diverse wildlife along the way.",
+                region: "Central Region",
+                duration: "3-4 hours",
+                coordinates: [5.3500, -1.3833],
+                category: "nature"
+            },
+            {
+                id: 3,
+                name: "Mole National Park",
+                image: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Ghana's largest wildlife refuge, home to elephants, antelopes, warthogs, and over 300 bird species.",
+                region: "Northern Region",
+                duration: "Full day",
+                coordinates: [9.7167, -1.8333],
+                category: "wildlife"
+            },
+            {
+                id: 4,
+                name: "Elmina Castle",
+                image: "https://images.unsplash.com/photo-1566378246597-5da60aa6b116?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "The oldest European building in sub-Saharan Africa, this UNESCO World Heritage site offers powerful historical insights.",
+                region: "Central Region",
+                duration: "2-3 hours",
+                coordinates: [5.0829, -1.3481],
+                category: "history"
+            },
+            {
+                id: 5,
+                name: "Wli Waterfalls",
+                image: "https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "The highest waterfall in West Africa, surrounded by lush vegetation and home to thousands of fruit bats.",
+                region: "Volta Region",
+                duration: "3-4 hours",
+                coordinates: [7.1500, 0.5667],
+                category: "nature"
+            },
+            {
+                id: 6,
+                name: "Lake Volta",
+                image: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "One of the largest man-made lakes in the world, offering fishing, boat cruises, and scenic views.",
+                region: "Eastern Region",
+                duration: "Half day",
+                coordinates: [6.4653, 0.4581],
+                category: "nature"
+            }
+        ];
+
+        const operatorsData = [
+            {
+                id: 1,
+                name: "Kofi Mensah",
+                image: "https://randomuser.me/api/portraits/men/32.jpg",
+                rating: 4.5,
+                reviews: 42,
+                description: "Specializes in cultural and historical tours across Ghana with over 10 years of experience.",
+                verified: true
+            },
+            {
+                id: 2,
+                name: "Ama Serwaa",
+                image: "https://randomuser.me/api/portraits/women/44.jpg",
+                rating: 5,
+                reviews: 67,
+                description: "Expert in eco-tourism and wildlife experiences, with focus on sustainable travel.",
+                verified: true
+            },
+            {
+                id: 3,
+                name: "Kwame Asante",
+                image: "https://randomuser.me/api/portraits/men/76.jpg",
+                rating: 5,
+                reviews: 89,
+                description: "Adventure tour specialist offering hiking, waterfalls, and outdoor experiences.",
+                verified: true
+            },
+            {
+                id: 4,
+                name: "Esi Boateng",
+                image: "https://randomuser.me/api/portraits/women/65.jpg",
+                rating: 4,
+                reviews: 34,
+                description: "Cultural immersion expert with connections to local communities and artisans.",
+                verified: true
+            }
+        ];
+
+        const eventsData = [
+            {
+                id: 1,
+                name: "Homowo Festival",
+                date: "2023-11-11",
+                location: "Accra",
+                description: "A harvest festival celebrated by the Ga people of Ghana, featuring traditional dances, music, and food."
+            },
+            {
+                id: 2,
+                name: "Panafest",
+                date: "2023-12-01",
+                location: "Cape Coast",
+                description: "Pan African Historical Theatre Festival celebrating African culture and heritage."
+            },
+            {
+                id: 3,
+                name: "Aboakyer Festival",
+                date: "2023-12-15",
+                location: "Winneba",
+                description: "A deer-hunting festival celebrated by the Effutu people of Winneba."
+            }
+        ];
+
+        // Initialize the website
         document.addEventListener('DOMContentLoaded', function() {
             // Initialize map
             const map = L.map('ghana-map').setView([7.9465, -1.0232], 7);
@@ -996,112 +1563,565 @@
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
             
-            // Add markers for popular attractions
-            const attractions = [
-                { name: "Cape Coast Castle", coords: [5.1036, -1.2416] },
-                { name: "Kakum National Park", coords: [5.3500, -1.3833] },
-                { name: "Mole National Park", coords: [9.7167, -1.8333] },
-                { name: "Elmina Castle", coords: [5.0829, -1.3481] },
-                { name: "Wli Waterfalls", coords: [7.1500, 0.5667] },
-                { name: "Lake Volta", coords: [6.4653, 0.4581] },
-                { name: "Kwame Nkrumah Mausoleum", coords: [5.5500, -0.2000] }
-            ];
-            
-            attractions.forEach(attraction => {
-                L.marker(attraction.coords)
+            // Add markers for attractions
+            attractionsData.forEach(attraction => {
+                const marker = L.marker(attraction.coordinates)
                     .addTo(map)
-                    .bindPopup(attraction.name);
+                    .bindPopup(`
+                        <div style="max-width: 200px;">
+                            <h3 style="margin: 0 0 5px; color: var(--primary);">${attraction.name}</h3>
+                            <p style="margin: 0 0 10px; font-size: 0.9rem;">${attraction.description.substring(0, 100)}...</p>
+                            <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="viewAttractionDetails(${attraction.id})">View Details</button>
+                        </div>
+                    `);
             });
             
-            // Itinerary builder functionality
-            const addButtons = document.querySelectorAll('.attractions-list .btn');
-            const itineraryList = document.getElementById('itinerary-list');
+            // Load attractions
+            loadAttractions();
             
-            addButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const attractionItem = this.parentElement;
-                    const attractionName = attractionItem.querySelector('span').textContent;
-                    
-                    // Check if already in itinerary
-                    const existingItems = itineraryList.querySelectorAll('.itinerary-item span');
-                    for (let item of existingItems) {
-                        if (item.textContent === attractionName) {
-                            alert('This attraction is already in your itinerary!');
-                            return;
-                        }
-                    }
-                    
-                    // Create new itinerary item
-                    const newItem = document.createElement('div');
-                    newItem.className = 'itinerary-item';
-                    newItem.innerHTML = `
-                        <span>${attractionName}</span>
-                        <button class="btn btn-secondary remove-btn" style="padding: 0.3rem 0.5rem;">Remove</button>
-                    `;
-                    
-                    // Remove placeholder text if it exists
-                    if (itineraryList.querySelector('p')) {
-                        itineraryList.innerHTML = '';
-                    }
-                    
-                    itineraryList.appendChild(newItem);
-                    
-                    // Add remove functionality
-                    newItem.querySelector('.remove-btn').addEventListener('click', function() {
-                        newItem.remove();
-                        
-                        // Show placeholder if no items left
-                        if (itineraryList.children.length === 0) {
-                            itineraryList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">Add attractions to build your itinerary</p>';
-                        }
-                    });
+            // Load operators
+            loadOperators();
+            
+            // Initialize calendar
+            initializeCalendar();
+            
+            // Initialize itinerary builder
+            initializeItineraryBuilder();
+            
+            // Initialize event listeners
+            initializeEventListeners();
+            
+            // Simulate weather data
+            updateWeather();
+        });
+
+        // Function to load attractions
+        function loadAttractions() {
+            const attractionsGrid = document.getElementById('attractionsGrid');
+            attractionsGrid.innerHTML = '';
+            
+            attractionsData.forEach(attraction => {
+                const attractionCard = document.createElement('div');
+                attractionCard.className = 'attraction-card';
+                attractionCard.innerHTML = `
+                    <img src="${attraction.image}" alt="${attraction.name}" class="attraction-img">
+                    <div class="attraction-content">
+                        <h3>${attraction.name}</h3>
+                        <p>${attraction.description}</p>
+                        <div class="attraction-meta">
+                            <span><i class="fas fa-map-marker-alt"></i> ${attraction.region}</span>
+                            <span><i class="fas fa-clock"></i> ${attraction.duration}</span>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top: auto;" onclick="viewAttractionDetails(${attraction.id})">View Details</button>
+                    </div>
+                `;
+                attractionsGrid.appendChild(attractionCard);
+            });
+        }
+
+        // Function to load operators
+        function loadOperators() {
+            const operatorsGrid = document.getElementById('operatorsGrid');
+            operatorsGrid.innerHTML = '';
+            
+            operatorsData.forEach(operator => {
+                const stars = generateStarRating(operator.rating);
+                const operatorCard = document.createElement('div');
+                operatorCard.className = 'operator-card';
+                operatorCard.innerHTML = `
+                    <img src="${operator.image}" alt="${operator.name}" class="operator-img">
+                    <h3>${operator.name}</h3>
+                    <div class="operator-rating">
+                        ${stars}
+                        <span>(${operator.reviews} reviews)</span>
+                    </div>
+                    <p>${operator.description}</p>
+                    ${operator.verified ? '<div class="verified-badge">GTA Verified</div>' : ''}
+                    <button class="btn btn-primary" style="margin-top: 1rem;" onclick="contactOperator(${operator.id})">Contact</button>
+                `;
+                operatorsGrid.appendChild(operatorCard);
+            });
+        }
+
+        // Function to generate star rating
+        function generateStarRating(rating) {
+            let stars = '';
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            const emptyStars = 5 - Math.ceil(rating);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+
+        // Function to initialize calendar
+        function initializeCalendar() {
+            const currentDate = new Date();
+            updateCalendar(currentDate);
+        }
+
+        // Function to update calendar
+        function updateCalendar(date) {
+            const calendarGrid = document.getElementById('calendarGrid');
+            const currentMonthElement = document.getElementById('currentMonth');
+            
+            // Set current month text
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            currentMonthElement.textContent = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+            
+            // Clear calendar
+            calendarGrid.innerHTML = '';
+            
+            // Add day headers
+            const dayHeaders = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            dayHeaders.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day header';
+                dayElement.textContent = day;
+                calendarGrid.appendChild(dayElement);
+            });
+            
+            // Get first day of month and number of days
+            const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+            const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDay = firstDay.getDay();
+            
+            // Add empty days for previous month
+            for (let i = 0; i < startingDay; i++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = '';
+                calendarGrid.appendChild(dayElement);
+            }
+            
+            // Add days of current month
+            for (let i = 1; i <= daysInMonth; i++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = i;
+                
+                // Check if this day has an event
+                const currentDateStr = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${i.toString().padStart(2, '0')}`;
+                const hasEvent = eventsData.some(event => event.date === currentDateStr);
+                
+                if (hasEvent) {
+                    dayElement.classList.add('event');
+                    const event = eventsData.find(event => event.date === currentDateStr);
+                    dayElement.title = event.name;
+                    dayElement.addEventListener('click', () => showEventDetails(event));
+                }
+                
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // Function to show event details
+        function showEventDetails(event) {
+            alert(`Event: ${event.name}\nDate: ${new Date(event.date).toDateString()}\nLocation: ${event.location}\n\n${event.description}`);
+        }
+
+        // Function to initialize itinerary builder
+        function initializeItineraryBuilder() {
+            const availableAttractions = document.getElementById('availableAttractions');
+            availableAttractions.innerHTML = '';
+            
+            attractionsData.forEach(attraction => {
+                const attractionItem = document.createElement('div');
+                attractionItem.className = 'itinerary-item';
+                attractionItem.innerHTML = `
+                    <span>${attraction.name}</span>
+                    <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;" onclick="addToItinerary(${attraction.id})">Add</button>
+                `;
+                availableAttractions.appendChild(attractionItem);
+            });
+        }
+
+        // Function to add attraction to itinerary
+        function addToItinerary(attractionId) {
+            const itineraryList = document.getElementById('itineraryList');
+            const attraction = attractionsData.find(a => a.id === attractionId);
+            
+            // Check if already in itinerary
+            const existingItems = itineraryList.querySelectorAll('.itinerary-item span');
+            for (let item of existingItems) {
+                if (item.textContent === attraction.name) {
+                    alert('This attraction is already in your itinerary!');
+                    return;
+                }
+            }
+            
+            // Remove placeholder text if it exists
+            if (itineraryList.querySelector('p')) {
+                itineraryList.innerHTML = '';
+            }
+            
+            // Create new itinerary item
+            const newItem = document.createElement('div');
+            newItem.className = 'itinerary-item';
+            newItem.innerHTML = `
+                <span>${attraction.name}</span>
+                <button class="btn btn-secondary remove-btn" style="padding: 0.3rem 0.5rem;" onclick="removeFromItinerary(this)">Remove</button>
+            `;
+            
+            itineraryList.appendChild(newItem);
+        }
+
+        // Function to remove attraction from itinerary
+        function removeFromItinerary(button) {
+            const item = button.parentElement;
+            item.remove();
+            
+            const itineraryList = document.getElementById('itineraryList');
+            if (itineraryList.children.length === 0) {
+                itineraryList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">Add attractions to build your itinerary</p>';
+            }
+        }
+
+        // Function to view attraction details
+        function viewAttractionDetails(attractionId) {
+            const attraction = attractionsData.find(a => a.id === attractionId);
+            alert(`Attraction: ${attraction.name}\nRegion: ${attraction.region}\nDuration: ${attraction.duration}\n\n${attraction.description}\n\nWould you like to add this to your itinerary?`);
+        }
+
+        // Function to contact operator
+        function contactOperator(operatorId) {
+            const operator = operatorsData.find(o => o.id === operatorId);
+            alert(`Contacting ${operator.name}...\n\nIn a real application, this would open a contact form or show contact details.`);
+        }
+
+        // Function to update weather
+        function updateWeather() {
+            // In a real application, this would fetch from a weather API
+            const weatherData = {
+                location: "Accra, Ghana",
+                temperature: 28,
+                description: "Sunny with scattered clouds",
+                icon: "fas fa-sun",
+                forecast: [
+                    { day: "Mon", icon: "fas fa-sun", temp: 29 },
+                    { day: "Tue", icon: "fas fa-cloud-sun", temp: 27 },
+                    { day: "Wed", icon: "fas fa-cloud-showers-heavy", temp: 26 }
+                ]
+            };
+            
+            document.getElementById('weatherLocation').textContent = weatherData.location;
+            document.getElementById('weatherTemp').textContent = `${weatherData.temperature}°C`;
+            document.getElementById('weatherDesc').textContent = weatherData.description;
+            document.getElementById('weatherIcon').className = weatherData.icon;
+            
+            const forecastContainer = document.getElementById('weatherForecast');
+            forecastContainer.innerHTML = '';
+            
+            weatherData.forecast.forEach(day => {
+                const forecastItem = document.createElement('div');
+                forecastItem.className = 'forecast-item';
+                forecastItem.innerHTML = `
+                    <div>${day.day}</div>
+                    <i class="${day.icon}"></i>
+                    <div>${day.temp}°C</div>
+                `;
+                forecastContainer.appendChild(forecastItem);
+            });
+        }
+
+        // Function to initialize event listeners
+        function initializeEventListeners() {
+            // Mobile menu functionality
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('overlay');
+            const closeMenuBtn = document.getElementById('closeMenuBtn');
+            
+            function openMobileMenu() {
+                mobileMenu.classList.add('active');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closeMobileMenu() {
+                mobileMenu.classList.remove('active');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+            
+            mobileMenuBtn.addEventListener('click', openMobileMenu);
+            closeMenuBtn.addEventListener('click', closeMobileMenu);
+            overlay.addEventListener('click', closeMobileMenu);
+            
+            // Close mobile menu when clicking on a link
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-links a');
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', closeMobileMenu);
+            });
+            
+            // Modal functionality
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const mobileLoginBtn = document.getElementById('mobileLoginBtn');
+            const mobileRegisterBtn = document.getElementById('mobileRegisterBtn');
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
+            const closeLoginModal = document.getElementById('closeLoginModal');
+            const closeRegisterModal = document.getElementById('closeRegisterModal');
+            const showRegisterModalLink = document.getElementById('showRegisterModalLink');
+            const showLoginModalLink = document.getElementById('showLoginModalLink');
+            
+            function openLoginModal() {
+                loginModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closeLoginModalFunc() {
+                loginModal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+            
+            function openRegisterModal() {
+                registerModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closeRegisterModalFunc() {
+                registerModal.style.display = 'none';
+                document.body.style.overflow = '';
+            }
+            
+            loginBtn.addEventListener('click', openLoginModal);
+            registerBtn.addEventListener('click', openRegisterModal);
+            mobileLoginBtn.addEventListener('click', () => {
+                closeMobileMenu();
+                openLoginModal();
+            });
+            mobileRegisterBtn.addEventListener('click', () => {
+                closeMobileMenu();
+                openRegisterModal();
+            });
+            closeLoginModal.addEventListener('click', closeLoginModalFunc);
+            closeRegisterModal.addEventListener('click', closeRegisterModalFunc);
+            showRegisterModalLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeLoginModalFunc();
+                openRegisterModal();
+            });
+            showLoginModalLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeRegisterModalFunc();
+                openLoginModal();
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    closeLoginModalFunc();
+                }
+                if (e.target === registerModal) {
+                    closeRegisterModalFunc();
+                }
+            });
+            
+            // Calendar navigation
+            const prevMonthBtn = document.getElementById('prevMonthBtn');
+            const nextMonthBtn = document.getElementById('nextMonthBtn');
+            let currentCalendarDate = new Date();
+            
+            prevMonthBtn.addEventListener('click', () => {
+                currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+                updateCalendar(currentCalendarDate);
+            });
+            
+            nextMonthBtn.addEventListener('click', () => {
+                currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+                updateCalendar(currentCalendarDate);
+            });
+            
+            // Itinerary actions
+            const saveItineraryBtn = document.getElementById('saveItineraryBtn');
+            const shareItineraryBtn = document.getElementById('shareItineraryBtn');
+            const clearItineraryBtn = document.getElementById('clearItineraryBtn');
+            
+            saveItineraryBtn.addEventListener('click', () => {
+                const itineraryItems = document.querySelectorAll('#itineraryList .itinerary-item span');
+                if (itineraryItems.length === 0) {
+                    alert('Your itinerary is empty. Add some attractions first!');
+                    return;
+                }
+                
+                let itineraryText = 'My Ghana Itinerary:\n';
+                itineraryItems.forEach((item, index) => {
+                    itineraryText += `${index + 1}. ${item.textContent}\n`;
                 });
+                
+                alert('Itinerary saved! In a real application, this would be saved to your account.\n\n' + itineraryText);
             });
+            
+            shareItineraryBtn.addEventListener('click', () => {
+                const itineraryItems = document.querySelectorAll('#itineraryList .itinerary-item span');
+                if (itineraryItems.length === 0) {
+                    alert('Your itinerary is empty. Add some attractions first!');
+                    return;
+                }
+                
+                alert('Itinerary shared! In a real application, this would generate a shareable link.');
+            });
+            
+            clearItineraryBtn.addEventListener('click', () => {
+                const itineraryList = document.getElementById('itineraryList');
+                itineraryList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">Add attractions to build your itinerary</p>';
+            });
+            
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.getElementById('searchBtn');
+            
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            function performSearch() {
+                const query = searchInput.value.trim().toLowerCase();
+                if (query === '') {
+                    loadAttractions();
+                    return;
+                }
+                
+                const filteredAttractions = attractionsData.filter(attraction => 
+                    attraction.name.toLowerCase().includes(query) ||
+                    attraction.description.toLowerCase().includes(query) ||
+                    attraction.region.toLowerCase().includes(query)
+                );
+                
+                const attractionsGrid = document.getElementById('attractionsGrid');
+                attractionsGrid.innerHTML = '';
+                
+                if (filteredAttractions.length === 0) {
+                    attractionsGrid.innerHTML = '<p style="text-align: center; grid-column: 1 / -1; padding: 2rem;">No attractions found matching your search.</p>';
+                    return;
+                }
+                
+                filteredAttractions.forEach(attraction => {
+                    const attractionCard = document.createElement('div');
+                    attractionCard.className = 'attraction-card';
+                    attractionCard.innerHTML = `
+                        <img src="${attraction.image}" alt="${attraction.name}" class="attraction-img">
+                        <div class="attraction-content">
+                            <h3>${attraction.name}</h3>
+                            <p>${attraction.description}</p>
+                            <div class="attraction-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> ${attraction.region}</span>
+                                <span><i class="fas fa-clock"></i> ${attraction.duration}</span>
+                            </div>
+                            <button class="btn btn-primary" style="margin-top: auto;" onclick="viewAttractionDetails(${attraction.id})">View Details</button>
+                        </div>
+                    `;
+                    attractionsGrid.appendChild(attractionCard);
+                });
+            }
             
             // Booking form submission
-            const bookingForm = document.getElementById('booking-form');
+            const bookingForm = document.getElementById('bookingForm');
             bookingForm.addEventListener('submit', function(e) {
                 e.preventDefault();
                 
-                // In a real implementation, this would send the data to a server
-                alert('Thank you for your enquiry! We will contact you within 24 hours to discuss your Ghana adventure.');
-                bookingForm.reset();
-            });
-            
-            // Mobile menu toggle
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-            const navLinks = document.querySelector('.nav-links');
-            const navActions = document.querySelector('.nav-actions');
-            
-            mobileMenuBtn.addEventListener('click', function() {
-                const isVisible = navLinks.style.display === 'flex';
+                // Show success message
+                const successMessage = document.getElementById('successMessage');
+                successMessage.style.display = 'block';
                 
-                if (isVisible) {
-                    navLinks.style.display = 'none';
-                    navActions.style.display = 'none';
-                } else {
-                    navLinks.style.display = 'flex';
-                    navActions.style.display = 'flex';
-                    navLinks.style.flexDirection = 'column';
-                    navLinks.style.position = 'absolute';
-                    navLinks.style.top = '100%';
-                    navLinks.style.left = '0';
-                    navLinks.style.right = '0';
-                    navLinks.style.background = 'white';
-                    navLinks.style.padding = '1rem';
-                    navLinks.style.boxShadow = '0 5px 10px rgba(0,0,0,0.1)';
-                    
-                    navActions.style.flexDirection = 'column';
-                    navActions.style.position = 'absolute';
-                    navActions.style.top = 'calc(100% + 180px)';
-                    navActions.style.left = '0';
-                    navActions.style.right = '0';
-                    navActions.style.background = 'white';
-                    navActions.style.padding = '1rem';
-                    navActions.style.boxShadow = '0 5px 10px rgba(0,0,0,0.1)';
-                }
+                // Reset form
+                bookingForm.reset();
+                
+                // Scroll to success message
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+                
+                // Hide success message after 5 seconds
+                setTimeout(() => {
+                    successMessage.style.display = 'none';
+                }, 5000);
             });
-        });
+            
+            // View all buttons
+            const viewAllAttractionsBtn = document.getElementById('viewAllAttractionsBtn');
+            const viewAllOperatorsBtn = document.getElementById('viewAllOperatorsBtn');
+            
+            viewAllAttractionsBtn.addEventListener('click', () => {
+                alert('In a real application, this would show all attractions in a dedicated page.');
+            });
+            
+            viewAllOperatorsBtn.addEventListener('click', () => {
+                alert('In a real application, this would show all operators in a dedicated page.');
+            });
+            
+            // Login and register forms
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Login successful! In a real application, this would authenticate the user.');
+                closeLoginModalFunc();
+            });
+            
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Registration successful! In a real application, this would create a new user account.');
+                closeRegisterModalFunc();
+            });
+            
+            // Payment options
+            const paymentOptions = document.querySelectorAll('.payment-option');
+            const cardPayment = document.getElementById('cardPayment');
+            const mobilePayment = document.getElementById('mobilePayment');
+            
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options
+                    paymentOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Show corresponding payment form
+                    const paymentType = this.getAttribute('data-type');
+                    if (paymentType === 'card') {
+                        cardPayment.style.display = 'block';
+                        mobilePayment.style.display = 'none';
+                    } else {
+                        cardPayment.style.display = 'none';
+                        mobilePayment.style.display = 'block';
+                    }
+                });
+            });
+            
+            // Payment form
+            const paymentForm = document.getElementById('paymentForm');
+            paymentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Payment successful! Your booking has been confirmed.');
+                document.getElementById('closePaymentModal').click();
+            });
+        }
+
+        // Global functions for onclick handlers
+        window.viewAttractionDetails = viewAttractionDetails;
+        window.contactOperator = contactOperator;
+        window.addToItinerary = addToItinerary;
+        window.removeFromItinerary = removeFromItinerary;
     </script>
 </body>
 </html>

@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Ghana - Tourism Website</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #006B3F;
+            --secondary: #FCD116;
+            --accent: #CE1126;
+            --dark: #333;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        /* Header & Navigation */
+        header {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+        
+        .nav-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #005a34;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e6b800;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1506197603050-38b1e2a21c7d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 5rem 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            background: white;
+            border-radius: 50px;
+            overflow: hidden;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+        }
+        
+        .search-box button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Sections */
+        section {
+            padding: 4rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .section-title h2 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-title p {
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        /* Interactive Map */
+        .map-container {
+            height: 500px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        #ghana-map {
+            height: 100%;
+            width: 100%;
+        }
+        
+        /* Attractions Grid */
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .attraction-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .attraction-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .attraction-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+        
+        .attraction-content {
+            padding: 1.5rem;
+        }
+        
+        .attraction-content h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
+        .attraction-content p {
+            color: var(--gray);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .attraction-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        /* Itinerary Builder */
+        .itinerary-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        
+        .itinerary-sidebar {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .itinerary-list {
+            min-height: 300px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .itinerary-item {
+            background: var(--light);
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .itinerary-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        /* Events Calendar */
+        .calendar-container {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day {
+            padding: 0.8rem;
+            text-align: center;
+            background: var(--light);
+            border-radius: 4px;
+        }
+        
+        .calendar-day.header {
+            background: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .calendar-day.event {
+            background: var(--secondary);
+            cursor: pointer;
+        }
+        
+        /* Operators Directory */
+        .operators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .operator-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .operator-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1rem;
+        }
+        
+        .operator-rating {
+            color: var(--secondary);
+            margin: 0.5rem 0;
+        }
+        
+        .verified-badge {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+        
+        /* Booking Form */
+        .booking-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .social-links a {
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .itinerary-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links, .nav-actions {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .attractions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        a:focus, button:focus {
+            outline: 2px solid var(--secondary);
+            outline-offset: 2px;
+        }
+        
+        /* Loading States */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip to main content for accessibility -->
+    <a href="#main-content" class="sr-only">Skip to main content</a>
+    
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <i class="fas fa-globe-africa"></i>
+                    <span>Explore Ghana</span>
+                </div>
+                
+                <ul class="nav-links">
+                    <li><a href="#" class="active">Home</a></li>
+                    <li><a href="#attractions">Attractions</a></li>
+                    <li><a href="#itinerary">Itinerary Builder</a></li>
+                    <li><a href="#events">Events</a></li>
+                    <li><a href="#operators">Tour Operators</a></li>
+                    <li><a href="#booking">Book a Tour</a></li>
+                </ul>
+                
+                <div class="nav-actions">
+                    <button class="btn btn-primary">Sign In</button>
+                    <button class="btn btn-secondary">Register</button>
+                </div>
+                
+                <button class="mobile-menu-btn" aria-label="Open menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Discover the Beauty of Ghana</h1>
+            <p>From historic castles to vibrant markets, breathtaking waterfalls to pristine beaches - experience the rich culture and natural wonders of Ghana.</p>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Search attractions, cities, experiences...">
+                <button aria-label="Search"><i class="fas fa-search"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Interactive Map Section -->
+        <section>
+            <div class="container">
+                <div class="section-title">
+                    <h2>Explore Ghana's Attractions</h2>
+                    <p>Use our interactive map to discover popular destinations across the country</p>
+                </div>
+                
+                <div class="map-container">
+                    <div id="ghana-map"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Attractions -->
+        <section id="attractions">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Popular Attractions</h2>
+                    <p>Discover Ghana's most visited landmarks and natural wonders</p>
+                </div>
+                
+                <div class="attractions-grid">
+                    <!-- Attraction 1 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1587332273957-0d4b33b53698?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Cape Coast Castle" class="attraction-img">
+                        <div class="attraction-content">
+                            <h3>Cape Coast Castle</h3>
+                            <p>Historic slave-trading post with museum exhibits and guided tours offering insight into Ghana's colonial past.</p>
+                            <div class="attraction-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> Central Region</span>
+                                <span><i class="fas fa-clock"></i> 4-5 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Attraction 2 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Kakum National Park" class="attraction-img">
+                        <div class="attraction-content">
+                            <h3>Kakum National Park</h3>
+                            <p>Experience the rainforest from above on the famous canopy walkway, spotting diverse wildlife along the way.</p>
+                            <div class="attraction-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> Central Region</span>
+                                <span><i class="fas fa-clock"></i> 3-4 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Attraction 3 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Mole National Park" class="attraction-img">
+                        <div class="attraction-content">
+                            <h3>Mole National Park</h3>
+                            <p>Ghana's largest wildlife refuge, home to elephants, antelopes, warthogs, and over 300 bird species.</p>
+                            <div class="attraction-meta">
+                                <span><i class="fas fa-map-marker-alt"></i> Northern Region</span>
+                                <span><i class="fas fa-clock"></i> Full day</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary">View All Attractions</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Itinerary Builder -->
+        <section id="itinerary" style="background-color: var(--light);">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Plan Your Trip</h2>
+                    <p>Build your perfect Ghana itinerary by adding attractions and activities</p>
+                </div>
+                
+                <div class="itinerary-container">
+                    <div class="itinerary-sidebar">
+                        <h3>Available Attractions</h3>
+                        <div class="attractions-list">
+                            <div class="itinerary-item">
+                                <span>Elmina Castle</span>
+                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
+                            </div>
+                            <div class="itinerary-item">
+                                <span>Wli Waterfalls</span>
+                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
+                            </div>
+                            <div class="itinerary-item">
+                                <span>Lake Volta</span>
+                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
+                            </div>
+                            <div class="itinerary-item">
+                                <span>Kwame Nkrumah Mausoleum</span>
+                                <button class="btn btn-primary" style="padding: 0.3rem 0.5rem;">Add</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="itinerary-sidebar">
+                        <h3>Your Itinerary</h3>
+                        <div class="itinerary-list" id="itinerary-list">
+                            <p style="text-align: center; color: var(--gray); padding: 2rem;">Add attractions to build your itinerary</p>
+                        </div>
+                        
+                        <div class="itinerary-actions">
+                            <button class="btn btn-secondary">Save Itinerary</button>
+                            <button class="btn btn-primary">Share</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Calendar -->
+        <section id="events">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Events & Festivals</h2>
+                    <p>Experience Ghana's vibrant culture through its festivals and events</p>
+                </div>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button class="btn btn-secondary"><i class="fas fa-chevron-left"></i></button>
+                        <h3>November 2023</h3>
+                        <button class="btn btn-secondary"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        <div class="calendar-day header">Sun</div>
+                        <div class="calendar-day header">Mon</div>
+                        <div class="calendar-day header">Tue</div>
+                        <div class="calendar-day header">Wed</div>
+                        <div class="calendar-day header">Thu</div>
+                        <div class="calendar-day header">Fri</div>
+                        <div class="calendar-day header">Sat</div>
+                        
+                        <!-- Calendar days would be populated dynamically in a real implementation -->
+                        <div class="calendar-day">29</div>
+                        <div class="calendar-day">30</div>
+                        <div class="calendar-day">31</div>
+                        <div class="calendar-day">1</div>
+                        <div class="calendar-day">2</div>
+                        <div class="calendar-day">3</div>
+                        <div class="calendar-day">4</div>
+                        
+                        <div class="calendar-day">5</div>
+                        <div class="calendar-day">6</div>
+                        <div class="calendar-day">7</div>
+                        <div class="calendar-day">8</div>
+                        <div class="calendar-day">9</div>
+                        <div class="calendar-day">10</div>
+                        <div class="calendar-day event" title="Homowo Festival">11</div>
+                        
+                        <div class="calendar-day">12</div>
+                        <div class="calendar-day">13</div>
+                        <div class="calendar-day">14</div>
+                        <div class="calendar-day">15</div>
+                        <div class="calendar-day">16</div>
+                        <div class="calendar-day">17</div>
+                        <div class="calendar-day">18</div>
+                        
+                        <div class="calendar-day">19</div>
+                        <div class="calendar-day">20</div>
+                        <div class="calendar-day">21</div>
+                        <div class="calendar-day">22</div>
+                        <div class="calendar-day">23</div>
+                        <div class="calendar-day">24</div>
+                        <div class="calendar-day">25</div>
+                        
+                        <div class="calendar-day">26</div>
+                        <div class="calendar-day">27</div>
+                        <div class="calendar-day">28</div>
+                        <div class="calendar-day">29</div>
+                        <div class="calendar-day">30</div>
+                        <div class="calendar-day event" title="Panafest">1</div>
+                        <div class="calendar-day">2</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tour Operators Directory -->
+        <section id="operators" style="background-color: var(--light);">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Vetted Tour Operators</h2>
+                    <p>Book with trusted local operators for an authentic Ghanaian experience</p>
+                </div>
+                
+                <div class="operators-grid">
+                    <!-- Operator 1 -->
+                    <div class="operator-card">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Kofi Mensah" class="operator-img">
+                        <h3>Kofi Mensah</h3>
+                        <div class="operator-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                            <span>(42 reviews)</span>
+                        </div>
+                        <p>Specializes in cultural and historical tours across Ghana with over 10 years of experience.</p>
+                        <div class="verified-badge">GTA Verified</div>
+                    </div>
+                    
+                    <!-- Operator 2 -->
+                    <div class="operator-card">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Ama Serwaa" class="operator-img">
+                        <h3>Ama Serwaa</h3>
+                        <div class="operator-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span>(67 reviews)</span>
+                        </div>
+                        <p>Expert in eco-tourism and wildlife experiences, with focus on sustainable travel.</p>
+                        <div class="verified-badge">GTA Verified</div>
+                    </div>
+                    
+                    <!-- Operator 3 -->
+                    <div class="operator-card">
+                        <img src="https://randomuser.me/api/portraits/men/76.jpg" alt="Kwame Asante" class="operator-img">
+                        <h3>Kwame Asante</h3>
+                        <div class="operator-rating">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span>(89 reviews)</span>
+                        </div>
+                        <p>Adventure tour specialist offering hiking, waterfalls, and outdoor experiences.</p>
+                        <div class="verified-badge">GTA Verified</div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-primary">Browse All Operators</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Booking Form -->
+        <section id="booking">
+            <div class="container">
+                <div class="section-title">
+                    <h2>Book Your Ghana Adventure</h2>
+                    <p>Get in touch with us to plan your perfect trip to Ghana</p>
+                </div>
+                
+                <div class="booking-form">
+                    <form id="booking-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="full-name">Full Name *</label>
+                                <input type="text" id="full-name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="country">Country of Residence *</label>
+                                <select id="country" class="form-control" required>
+                                    <option value="">Select your country</option>
+                                    <option value="us">United States</option>
+                                    <option value="uk">United Kingdom</option>
+                                    <option value="canada">Canada</option>
+                                    <option value="ghana">Ghana</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="arrival-date">Arrival Date *</label>
+                                <input type="date" id="arrival-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="departure-date">Departure Date *</label>
+                                <input type="date" id="departure-date" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="travelers">Number of Travelers *</label>
+                            <select id="travelers" class="form-control" required>
+                                <option value="">Select number</option>
+                                <option value="1">1 traveler</option>
+                                <option value="2">2 travelers</option>
+                                <option value="3">3 travelers</option>
+                                <option value="4">4 travelers</option>
+                                <option value="5+">5+ travelers</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="interests">Interests (select all that apply)</label>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;">
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" name="interests" value="history"> History & Culture
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" name="interests" value="wildlife"> Wildlife & Nature
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" name="interests" value="beaches"> Beaches & Relaxation
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" name="interests" value="adventure"> Adventure & Hiking
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" name="interests" value="food"> Food & Culinary
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 5px;">
+                                    <input type="checkbox" name="interests" value="festivals"> Festivals & Events
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="budget">Approximate Budget (per person)</label>
+                            <select id="budget" class="form-control">
+                                <option value="">Select budget range</option>
+                                <option value="economy">Economy ($500 - $1,000)</option>
+                                <option value="moderate">Moderate ($1,000 - $2,500)</option>
+                                <option value="premium">Premium ($2,500 - $5,000)</option>
+                                <option value="luxury">Luxury ($5,000+)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message">Additional Information or Special Requests</label>
+                            <textarea id="message" class="form-control" rows="4" placeholder="Tell us more about your travel preferences, any specific requirements, or questions you might have..."></textarea>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 2rem;">
+                            <button type="submit" class="btn btn-primary" style="padding: 1rem 2rem; font-size: 1.1rem;">Submit Enquiry</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Explore Ghana</h3>
+                    <p>Your trusted guide to discovering the beauty, culture, and adventure that Ghana has to offer.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#attractions">Attractions</a></li>
+                        <li><a href="#itinerary">Itinerary Builder</a></li>
+                        <li><a href="#events">Events Calendar</a></li>
+                        <li><a href="#operators">Tour Operators</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Travel Tips</a></li>
+                        <li><a href="#">Visa Information</a></li>
+                        <li><a href="#">Health & Safety</a></li>
+                        <li><a href="#">Getting Around</a></li>
+                        <li><a href="#">Weather Guide</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <ul class="footer-links">
+                        <li><i class="fas fa-map-marker-alt"></i> Accra, Ghana</li>
+                        <li><i class="fas fa-phone"></i> +233 123 456 789</li>
+                        <li><i class="fas fa-envelope"></i> info@exploreghana.com</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 Explore Ghana. All rights reserved. | In partnership with Ghana Tourism Authority</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // Initialize the map
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize map
+            const map = L.map('ghana-map').setView([7.9465, -1.0232], 7);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(map);
+            
+            // Add markers for popular attractions
+            const attractions = [
+                { name: "Cape Coast Castle", coords: [5.1036, -1.2416] },
+                { name: "Kakum National Park", coords: [5.3500, -1.3833] },
+                { name: "Mole National Park", coords: [9.7167, -1.8333] },
+                { name: "Elmina Castle", coords: [5.0829, -1.3481] },
+                { name: "Wli Waterfalls", coords: [7.1500, 0.5667] },
+                { name: "Lake Volta", coords: [6.4653, 0.4581] },
+                { name: "Kwame Nkrumah Mausoleum", coords: [5.5500, -0.2000] }
+            ];
+            
+            attractions.forEach(attraction => {
+                L.marker(attraction.coords)
+                    .addTo(map)
+                    .bindPopup(attraction.name);
+            });
+            
+            // Itinerary builder functionality
+            const addButtons = document.querySelectorAll('.attractions-list .btn');
+            const itineraryList = document.getElementById('itinerary-list');
+            
+            addButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const attractionItem = this.parentElement;
+                    const attractionName = attractionItem.querySelector('span').textContent;
+                    
+                    // Check if already in itinerary
+                    const existingItems = itineraryList.querySelectorAll('.itinerary-item span');
+                    for (let item of existingItems) {
+                        if (item.textContent === attractionName) {
+                            alert('This attraction is already in your itinerary!');
+                            return;
+                        }
+                    }
+                    
+                    // Create new itinerary item
+                    const newItem = document.createElement('div');
+                    newItem.className = 'itinerary-item';
+                    newItem.innerHTML = `
+                        <span>${attractionName}</span>
+                        <button class="btn btn-secondary remove-btn" style="padding: 0.3rem 0.5rem;">Remove</button>
+                    `;
+                    
+                    // Remove placeholder text if it exists
+                    if (itineraryList.querySelector('p')) {
+                        itineraryList.innerHTML = '';
+                    }
+                    
+                    itineraryList.appendChild(newItem);
+                    
+                    // Add remove functionality
+                    newItem.querySelector('.remove-btn').addEventListener('click', function() {
+                        newItem.remove();
+                        
+                        // Show placeholder if no items left
+                        if (itineraryList.children.length === 0) {
+                            itineraryList.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">Add attractions to build your itinerary</p>';
+                        }
+                    });
+                });
+            });
+            
+            // Booking form submission
+            const bookingForm = document.getElementById('booking-form');
+            bookingForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // In a real implementation, this would send the data to a server
+                alert('Thank you for your enquiry! We will contact you within 24 hours to discuss your Ghana adventure.');
+                bookingForm.reset();
+            });
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            const navLinks = document.querySelector('.nav-links');
+            const navActions = document.querySelector('.nav-actions');
+            
+            mobileMenuBtn.addEventListener('click', function() {
+                const isVisible = navLinks.style.display === 'flex';
+                
+                if (isVisible) {
+                    navLinks.style.display = 'none';
+                    navActions.style.display = 'none';
+                } else {
+                    navLinks.style.display = 'flex';
+                    navActions.style.display = 'flex';
+                    navLinks.style.flexDirection = 'column';
+                    navLinks.style.position = 'absolute';
+                    navLinks.style.top = '100%';
+                    navLinks.style.left = '0';
+                    navLinks.style.right = '0';
+                    navLinks.style.background = 'white';
+                    navLinks.style.padding = '1rem';
+                    navLinks.style.boxShadow = '0 5px 10px rgba(0,0,0,0.1)';
+                    
+                    navActions.style.flexDirection = 'column';
+                    navActions.style.position = 'absolute';
+                    navActions.style.top = 'calc(100% + 180px)';
+                    navActions.style.left = '0';
+                    navActions.style.right = '0';
+                    navActions.style.background = 'white';
+                    navActions.style.padding = '1rem';
+                    navActions.style.boxShadow = '0 5px 10px rgba(0,0,0,0.1)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
